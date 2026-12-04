@@ -2,7 +2,7 @@ from flask import Blueprint, render_template_string, request
 import cipher_v1 as c
 
 # Đổi đường dẫn bí mật ở đây. Không có link nào trỏ tới, không nằm trong ALLOWED_FILES.
-SECRET_PATH = "/minhyet-archive"
+SECRET_PATH = "/tshhst"
 
 bp = Blueprint("hidden_cipher", __name__)
 
