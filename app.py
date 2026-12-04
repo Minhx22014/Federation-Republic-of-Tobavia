@@ -4,6 +4,8 @@ from flask import Flask, request, redirect, session, render_template
 
 app = Flask(__name__)
 app.secret_key = "super_secret_key_123"
+from hidden_cipher import bp as hidden_cipher_bp
+app.register_blueprint(hidden_cipher_bp)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 NEWS_FILE = "news.json"
