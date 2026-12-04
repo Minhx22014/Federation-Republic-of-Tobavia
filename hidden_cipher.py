@@ -2,7 +2,7 @@ from flask import Blueprint, render_template_string, request
 import cipher_v1 as c
 
 # Đổi đường dẫn bí mật ở đây. Không có link nào trỏ tới, không nằm trong ALLOWED_FILES.
-SECRET_PATH = "/tshhst"
+SECRET_PATH = "/minhyet-archive"
 
 bp = Blueprint("hidden_cipher", __name__)
 
@@ -21,9 +21,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1b1b1b;border:1px soli
 <form method="post">
 <select name="mode"><option value="encode" {{ 'selected' if mode=='encode' }}>Encode</option>
 <option value="decode" {{ 'selected' if mode=='decode' }}>Decode</option></select>
-<label><input type="checkbox" name="telex" {{ 'checked' if telex }}> Telex</label>
 <textarea name="text" placeholder="...">{{ text }}</textarea>
-<button type="submit">Process</button>
+<button type="submit">OK</button>
 </form>
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 {% if result is not none %}<pre>{{ result }}</pre>{% endif %}
@@ -34,12 +33,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1b1b1b;border:1px soli
 def cipher_page():
     mode = request.form.get("mode", "encode")
     text = request.form.get("text", "")
-    telex = "telex" in request.form
     result = error = None
     if request.method == "POST" and text.strip():
         try:
             fn = c.encode if mode == "encode" else c.decode
-            result = fn(text[:5000], telex)
+            result = fn(text[:5000], False)
         except Exception as e:
             error = str(e)
-    return render_template_string(PAGE, mode=mode, text=text, telex=telex, result=result, error=error)
+    return render_template_string(PAGE, mode=mode, text=text, result=result, error=error)
