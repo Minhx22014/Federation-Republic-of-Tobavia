@@ -19,8 +19,6 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1b1b1b;border:1px soli
 .err{color:#e66}
 </style></head><body>
 <form method="post">
-<select name="mode"><option value="encode" {{ 'selected' if mode=='encode' }}>Encode</option>
-<option value="decode" {{ 'selected' if mode=='decode' }}>Decode</option></select>
 <textarea name="text" placeholder="...">{{ text }}</textarea>
 <button type="submit">OK</button>
 </form>
@@ -31,13 +29,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1b1b1b;border:1px soli
 
 @bp.route(SECRET_PATH, methods=["GET", "POST"])
 def cipher_page():
-    mode = request.form.get("mode", "encode")
     text = request.form.get("text", "")
     result = error = None
     if request.method == "POST" and text.strip():
         try:
-            fn = c.encode if mode == "encode" else c.decode
-            result = fn(text[:5000], False)
+            result = c.decode(text[:5000], False)
         except Exception as e:
             error = str(e)
-    return render_template_string(PAGE, mode=mode, text=text, result=result, error=error)
+    return render_template_string(PAGE, text=text, result=result, error=error)
