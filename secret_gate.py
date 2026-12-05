@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template_string, request
+from flask import Blueprint, render_template_string, request, session, redirect, url_for
 import datetime
 import cipher_v1 as c
 
@@ -36,7 +36,8 @@ PAGE = """<!doctype html>
 
 @bp.route(SECRET_PATH, methods=["GET", "POST"])
 def secret_page():
-    result = None
+    # Lấy kết quả từ session (nếu có), sau đó xóa ngay lập tức để F5 không bị lặp
+    result = session.pop('wait_result', None)
     
     if request.method == "POST":
         c1 = request.form.get("code1", "").strip()
@@ -54,6 +55,9 @@ def secret_page():
         if [c1, c2, c3, c4] == CORRECT_ANSWERS:
             today = datetime.date.today()
             final_day = today.day + 2
-            result = f"Wait to evening 12/{final_day}/2026"
-                
+            # Lưu kết quả vào session
+            session['wait_result'] = f"Wait to evening 12/{final_day}/2026"
+            # Chuyển hướng (Redirect) để tránh lỗi F5 gửi lại form
+            return redirect(SECRET_PATH)
+            
     return render_template_string(PAGE, result=result)
