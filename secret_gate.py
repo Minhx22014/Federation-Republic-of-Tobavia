@@ -2,58 +2,61 @@ from flask import Blueprint, render_template_string, request
 import datetime
 import cipher_v1 as c
 
-SECRET_PATH = "/blabla" # Đường dẫn bí mật
+SECRET_PATH = "/ytet" # Bro có thể đổi đường dẫn tùy ý
 bp = Blueprint("secret_gate", __name__)
 
-# 4 mã mục tiêu bro đưa
+# 4 mã mục tiêu bro đã đưa
 TARGET_CODES = """DDH-0C(H)-04-70
 D-02(H) HDHH-457-0B-0B-01
 HH-0C-03 DHHDHDDHH-03-03-02-01-01-04-02-0B-15
 DDH-D3-15-0B"""
 
 PAGE = """<!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
-<title>Restricted</title>
-<style>
-body{font-family:monospace;background:#111;color:#ddd;max-width:600px;margin:2rem auto;padding:0 1rem;}
-textarea{width:100%;height:100px;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:.5rem;box-sizing:border-box;}
-button{background:#222;color:#ddd;border:1px solid #555;padding:.4rem .8rem;margin-top:.5rem;cursor:pointer;}
-.result { font-style: italic; font-size: 12px; color: #888; margin-top: 1rem; }
-</style></head><body>
-<form method="post">
-    <textarea name="text" placeholder="..." required></textarea>
-    <button type="submit">OK</button>
-</form>
-{% if result %}
-<div class="result">{{ result }}</div>
-{% endif %}
-</body></html>"""
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Restricted</title>
+    <style>
+        body{font-family:monospace;background:#111;color:#ddd;max-width:600px;margin:2rem auto;padding:0 1rem;}
+        input[type="text"]{width:100%;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:.5rem;box-sizing:border-box;margin-bottom:10px; font-family:monospace; font-size: 14px;}
+        button{background:#222;color:#ddd;border:1px solid #555;padding:.4rem .8rem;margin-top:.5rem;cursor:pointer;}
+        .result { font-style: italic; font-size: 12px; color: #888; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <form method="post">
+        <input type="text" name="code1" placeholder="Mã dòng 1" required>
+        <input type="text" name="code2" placeholder="Mã dòng 2" required>
+        <input type="text" name="code3" placeholder="Mã dòng 3" required>
+        <input type="text" name="code4" placeholder="Mã dòng 4" required>
+        <button type="submit">XÁC NHẬN</button>
+    </form>
+    {% if result %}
+    <div class="result">{{ result }}</div>
+    {% endif %}
+</body>
+</html>"""
 
 @bp.route(SECRET_PATH, methods=["GET", "POST"])
 def secret_page():
     result = None
     if request.method == "POST":
-        user_input = request.form.get("text", "").strip()
+        c1 = request.form.get("code1", "").strip()
+        c2 = request.form.get("code2", "").strip()
+        c3 = request.form.get("code3", "").strip()
+        c4 = request.form.get("code4", "").strip()
         
-        # Chuẩn hóa xuống dòng để so sánh chính xác
-        user_input = user_input.replace('\r\n', '\n').replace('\r', '\n')
-        target_codes = TARGET_CODES.replace('\r\n', '\n').replace('\r', '\n')
+        user_input = f"{c1}\n{c2}\n{c3}\n{c4}"
+        target_clean = TARGET_CODES.strip()
         
-        # Nếu chuỗi người dùng nhập khớp 100% với 4 mã mục tiêu
-        if user_input == target_codes:
+        if user_input == target_clean:
             try:
-                # Giải mã để kiểm tra xem có lỗi không (dù không hiện ra)
                 c.decode(user_input, False)
-                
-                # Lấy ngày hiện tại
                 today = datetime.date.today()
                 day = today.day
-                
-                # Tạo chuỗi kết quả
                 result = f"Wait to evening 12/{day} + 2/2026"
             except Exception:
-                # Nếu lỗi giải mã, im lặng không làm gì
                 pass
                 
     return render_template_string(PAGE, result=result)
