@@ -1,6 +1,8 @@
 import os
 import json
 from flask import Flask, request, redirect, session, render_template
+from secret_gate import bp as secret_gate_bp
+app.register_blueprint(secret_gate_bp)
 
 app = Flask(__name__)
 app.secret_key = "super_secret_key_123"
