@@ -5,7 +5,6 @@ import cipher_v1 as c
 SECRET_PATH = "/ytet" 
 bp = Blueprint("secret_gate", __name__)
 
-# Giao diện: 4 ô input, nút OK, không có placeholder
 PAGE = """<!doctype html>
 <html lang="vi">
 <head>
@@ -14,7 +13,6 @@ PAGE = """<!doctype html>
     <title>Restricted</title>
     <style>
         body{font-family:monospace;background:#111;color:#ddd;max-width:600px;margin:2rem auto;padding:0 1rem;}
-        /* Dùng textarea để nhập được dấu cách */
         textarea{width:100%;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:.5rem;box-sizing:border-box;margin-bottom:10px; font-family:monospace; font-size: 14px; resize: none;}
         textarea:focus { outline: none; border-color: #666; }
         button{background:#222;color:#ddd;border:1px solid #555;padding:.4rem 1.5rem;margin-top:.5rem;cursor:pointer; font-family:monospace;}
@@ -39,13 +37,13 @@ PAGE = """<!doctype html>
 @bp.route(SECRET_PATH, methods=["GET", "POST"])
 def secret_page():
     result = None
+    
     if request.method == "POST":
         c1 = request.form.get("code1", "").strip()
         c2 = request.form.get("code2", "").strip()
         c3 = request.form.get("code3", "").strip()
         c4 = request.form.get("code4", "").strip()
         
-        # 4 đáp án là 4 mã gốc của bro
         CORRECT_ANSWERS = [
             "DDH-0C(H)-04-70",
             "D-02(H) HDHH-457-0B-0B-01",
@@ -53,7 +51,6 @@ def secret_page():
             "DDH-D3-15-0B"
         ]
         
-        # So sánh
         if [c1, c2, c3, c4] == CORRECT_ANSWERS:
             today = datetime.date.today()
             final_day = today.day + 2
