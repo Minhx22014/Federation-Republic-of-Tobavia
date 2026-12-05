@@ -1,18 +1,22 @@
 import os
 import json
 from flask import Flask, request, redirect, session, render_template
-from secret_gate import bp as secret_gate_bp
-app.register_blueprint(secret_gate_bp)
 
+# 1. Khởi tạo app TRƯỚC
 app = Flask(__name__)
 app.secret_key = "super_secret_key_123"
+
+# 2. Import các blueprint
 from hidden_cipher import bp as hidden_cipher_bp
+from secret_gate import bp as secret_gate_bp
+
+# 3. Đăng ký blueprint SAU KHI app đã được tạo
 app.register_blueprint(hidden_cipher_bp)
+app.register_blueprint(secret_gate_bp)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 NEWS_FILE = "news.json"
 
-# Danh sách file cho phép chỉnh sửa
 ALLOWED_FILES = [
     "index.html", "Bieutrung.html", "Cacbang.html",
     "Caccoquanchinhphu.html", "Cacquanchucchinhphu.html",
@@ -27,7 +31,6 @@ PASSWORD = "123456"
 def chat_page():
     return render_template("Chat.html")
 
-# Trang chủ hoặc trang khác
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -46,10 +49,6 @@ def save_news(news_list):
 
 def is_logged_in():
     return session.get("logged_in")
-
-@app.route("/")
-def home():
-    return render_template("index.html")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -75,19 +74,12 @@ def edit(filename):
     filepath = os.path.join(BASE_DIR, "templates", filename)
 
     if request.method == "POST":
-        # Lấy nội dung từ form
         content = request.form["content"]
-
-        # Chuẩn hóa newline từ textarea
         content = content.replace('\r\n', '\n').replace('\r', '\n')
-
-        # Ghi vào file, để Python tự chuyển \n → \r\n trên Windows
         with open(filepath, "w", encoding="utf-8") as f:
             f.write(content)
-
         return redirect(f"/page/{filename}")
 
-    # Đọc file để hiển thị trong textarea
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             content = f.read()
@@ -101,6 +93,7 @@ def edit(filename):
         <button type="submit">Lưu</button>
     </form>
     '''
+
 @app.route("/admin")
 def admin_panel():
     if not is_logged_in(): return redirect("/login")
