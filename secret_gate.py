@@ -2,10 +2,9 @@ from flask import Blueprint, render_template_string, request
 import datetime
 import cipher_v1 as c
 
-SECRET_PATH = "/ytet" # Bro có thể đổi đường dẫn tùy ý
+SECRET_PATH = "/ytet" # Đã đổi thành /ytet
 bp = Blueprint("secret_gate", __name__)
 
-# 4 mã mục tiêu bro đã đưa
 TARGET_CODES = """DDH-0C(H)-04-70
 D-02(H) HDHH-457-0B-0B-01
 HH-0C-03 DHHDHDDHH-03-03-02-01-01-04-02-0B-15
@@ -20,17 +19,20 @@ PAGE = """<!doctype html>
     <style>
         body{font-family:monospace;background:#111;color:#ddd;max-width:600px;margin:2rem auto;padding:0 1rem;}
         input[type="text"]{width:100%;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:.5rem;box-sizing:border-box;margin-bottom:10px; font-family:monospace; font-size: 14px;}
-        button{background:#222;color:#ddd;border:1px solid #555;padding:.4rem .8rem;margin-top:.5rem;cursor:pointer;}
+        input[type="text"]:focus { outline: none; border-color: #666; }
+        button{background:#222;color:#ddd;border:1px solid #555;padding:.4rem 1.5rem;margin-top:.5rem;cursor:pointer; font-family:monospace;}
+        button:hover { background: #333; }
         .result { font-style: italic; font-size: 12px; color: #888; margin-top: 1rem; }
     </style>
 </head>
 <body>
     <form method="post">
-        <input type="text" name="code1" placeholder="Mã dòng 1" required>
-        <input type="text" name="code2" placeholder="Mã dòng 2" required>
-        <input type="text" name="code3" placeholder="Mã dòng 3" required>
-        <input type="text" name="code4" placeholder="Mã dòng 4" required>
-        <button type="submit">XÁC NHẬN</button>
+        <!-- 4 ô trống, ko placeholder -->
+        <input type="text" name="code1" autocomplete="off" required>
+        <input type="text" name="code2" autocomplete="off" required>
+        <input type="text" name="code3" autocomplete="off" required>
+        <input type="text" name="code4" autocomplete="off" required>
+        <button type="submit">OK</button>
     </form>
     {% if result %}
     <div class="result">{{ result }}</div>
