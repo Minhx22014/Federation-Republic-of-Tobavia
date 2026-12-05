@@ -2,13 +2,8 @@ from flask import Blueprint, render_template_string, request
 import datetime
 import cipher_v1 as c
 
-SECRET_PATH = "/ytet" # Đã đổi thành /ytet
+SECRET_PATH = "/ytet" 
 bp = Blueprint("secret_gate", __name__)
-
-TARGET_CODES = """DDH-0C(H)-04-70
-D-02(H) HDHH-457-0B-0B-01
-HH-0C-03 DHHDHDDHH-03-03-02-01-01-04-02-0B-15
-DDH-D3-15-0B"""
 
 PAGE = """<!doctype html>
 <html lang="vi">
@@ -27,7 +22,6 @@ PAGE = """<!doctype html>
 </head>
 <body>
     <form method="post">
-        <!-- 4 ô trống, ko placeholder -->
         <input type="text" name="code1" autocomplete="off" required>
         <input type="text" name="code2" autocomplete="off" required>
         <input type="text" name="code3" autocomplete="off" required>
@@ -49,16 +43,12 @@ def secret_page():
         c3 = request.form.get("code3", "").strip()
         c4 = request.form.get("code4", "").strip()
         
-        user_input = f"{c1}\n{c2}\n{c3}\n{c4}"
-        target_clean = TARGET_CODES.strip()
+        # Bro thay 4 đáp án đúng vào đây (ví dụ mình để tạm là "1", "2", "3", "4")
+        CORRECT_ANSWERS = ["1", "2", "3", "4"]
         
-        if user_input == target_clean:
-            try:
-                c.decode(user_input, False)
-                today = datetime.date.today()
-                day = today.day
-                result = f"Wait to evening 12/{day} + 2/2026"
-            except Exception:
-                pass
+        if [c1, c2, c3, c4] == CORRECT_ANSWERS:
+            today = datetime.date.today()
+            final_day = today.day + 2
+            result = f"Wait to evening 12/{final_day}/2026"
                 
     return render_template_string(PAGE, result=result)
